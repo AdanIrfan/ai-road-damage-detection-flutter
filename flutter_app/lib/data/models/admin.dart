@@ -97,13 +97,7 @@ class AdminSeverity {
 }
 
 class AssignedEngineer {
-  const AssignedEngineer({
-    required this.id,
-    required this.fullName,
-    required this.mobileNumber,
-    required this.status,
-    required this.mustChangePassword,
-  });
+  const AssignedEngineer({required this.id, required this.fullName, required this.mobileNumber, required this.status, required this.mustChangePassword});
 
   final String id;
   final String fullName;
@@ -235,11 +229,7 @@ class AdminReport {
         needsReview: reqBool(location, 'needsReview'),
         exif: exif == null
             ? null
-            : AdminExif(
-                latitude: reqDouble(exif, 'latitude'),
-                longitude: reqDouble(exif, 'longitude'),
-                distanceMeters: optDouble(exif, 'distanceMeters'),
-              ),
+            : AdminExif(latitude: reqDouble(exif, 'latitude'), longitude: reqDouble(exif, 'longitude'), distanceMeters: optDouble(exif, 'distanceMeters')),
       ),
       analysis: AdminAnalysis(
         status: parseReqEnum(AiAnalysisStatus.values, analysis, 'status'),
@@ -519,11 +509,7 @@ class MapPointsResult {
 
   factory MapPointsResult.fromJson(dynamic value) {
     final json = asJson(value);
-    return MapPointsResult(
-      points: reqList(json, 'points', AdminReportListItem.fromJson),
-      total: reqInt(json, 'total'),
-      truncated: reqBool(json, 'truncated'),
-    );
+    return MapPointsResult(points: reqList(json, 'points', AdminReportListItem.fromJson), total: reqInt(json, 'total'), truncated: reqBool(json, 'truncated'));
   }
 }
 

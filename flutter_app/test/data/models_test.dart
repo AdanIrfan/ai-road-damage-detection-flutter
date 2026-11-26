@@ -96,8 +96,7 @@ void main() {
   });
 
   group('chat message merging', () {
-    ChatMessage msg(String id, String at) =>
-        ChatMessage(id: id, conversationId: 'c', senderId: 's', clientId: 'k$id', body: 'b', createdAt: at);
+    ChatMessage msg(String id, String at) => ChatMessage(id: id, conversationId: 'c', senderId: 's', clientId: 'k$id', body: 'b', createdAt: at);
 
     test('keeps oldest first and never duplicates a message seen by push and by catch-up', () {
       final merged = mergeMessages(

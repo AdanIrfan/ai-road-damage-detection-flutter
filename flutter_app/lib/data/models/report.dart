@@ -52,12 +52,7 @@ class ReportImage {
 
   factory ReportImage.fromJson(dynamic value) {
     final json = asJson(value);
-    return ReportImage(
-      id: reqString(json, 'id'),
-      url: reqString(json, 'url'),
-      width: reqInt(json, 'width'),
-      height: reqInt(json, 'height'),
-    );
+    return ReportImage(id: reqString(json, 'id'), url: reqString(json, 'url'), width: reqInt(json, 'width'), height: reqInt(json, 'height'));
   }
 
   static ReportImage? maybe(dynamic value) => value == null ? null : ReportImage.fromJson(value);
@@ -73,13 +68,7 @@ class DetectionBox {
 }
 
 class Detection {
-  const Detection({
-    required this.id,
-    required this.className,
-    required this.confidence,
-    required this.box,
-    required this.areaFraction,
-  });
+  const Detection({required this.id, required this.className, required this.confidence, required this.box, required this.areaFraction});
 
   final String id;
   final String className;
@@ -278,10 +267,7 @@ class ReportSummary {
 
   factory ReportSummary.fromJson(dynamic value) {
     final json = asJson(value);
-    return ReportSummary(
-      total: reqInt(json, 'total'),
-      byStatus: countMap(json, 'byStatus', ReportStatus.values, (s) => s.name),
-    );
+    return ReportSummary(total: reqInt(json, 'total'), byStatus: countMap(json, 'byStatus', ReportStatus.values, (s) => s.name));
   }
 }
 
@@ -304,12 +290,7 @@ class PersonRef {
 }
 
 class RepairPhoto {
-  const RepairPhoto({
-    required this.image,
-    required this.attempt,
-    required this.uploadedBy,
-    required this.createdAt,
-  });
+  const RepairPhoto({required this.image, required this.attempt, required this.uploadedBy, required this.createdAt});
 
   final ReportImage image;
   final int attempt;
@@ -368,13 +349,7 @@ class RepairUpdate {
 }
 
 class RepairAttempt {
-  const RepairAttempt({
-    required this.attempt,
-    required this.isCurrent,
-    required this.engineer,
-    required this.photos,
-    required this.updates,
-  });
+  const RepairAttempt({required this.attempt, required this.isCurrent, required this.engineer, required this.photos, required this.updates});
 
   final int attempt;
   final bool isCurrent;

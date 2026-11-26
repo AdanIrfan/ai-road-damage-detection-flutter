@@ -5,12 +5,7 @@ import '../../data/models/report.dart';
 /// [explainSeverity] re-adds the parts and reports them as inconsistent when they do not match the
 /// stored score, so a backend change can never make the app show invented numbers.
 abstract final class SeverityExplainer {
-  static const classWeights = {
-    'pothole': 1.0,
-    'alligator_crack': 0.8,
-    'longitudinal_crack': 0.5,
-    'transverse_crack': 0.5,
-  };
+  static const classWeights = {'pothole': 1.0, 'alligator_crack': 0.8, 'longitudinal_crack': 0.5, 'transverse_crack': 0.5};
   static const unknownClassWeight = 1.0;
   static const mediumThreshold = 0.05;
   static const highThreshold = 0.15;

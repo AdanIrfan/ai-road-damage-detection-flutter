@@ -62,26 +62,20 @@ class AppNotification {
   }
 
   AppNotification markedRead(DateTime at) => AppNotification(
-        id: id,
-        type: type,
-        title: title,
-        body: body,
-        reportId: reportId,
-        conversationId: conversationId,
-        chatWithUserId: chatWithUserId,
-        readAt: readAt ?? at,
-        createdAt: createdAt,
-      );
+    id: id,
+    type: type,
+    title: title,
+    body: body,
+    reportId: reportId,
+    conversationId: conversationId,
+    chatWithUserId: chatWithUserId,
+    readAt: readAt ?? at,
+    createdAt: createdAt,
+  );
 }
 
 class NotificationPage {
-  const NotificationPage({
-    required this.items,
-    required this.page,
-    required this.pageSize,
-    required this.total,
-    required this.unread,
-  });
+  const NotificationPage({required this.items, required this.page, required this.pageSize, required this.total, required this.unread});
 
   final List<AppNotification> items;
   final int page;

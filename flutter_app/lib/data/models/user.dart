@@ -56,12 +56,7 @@ class Paginated<T> {
 
   factory Paginated.fromJson(dynamic value, T Function(dynamic) item) {
     final json = asJson(value);
-    return Paginated(
-      items: reqList(json, 'items', item),
-      page: reqInt(json, 'page'),
-      pageSize: reqInt(json, 'pageSize'),
-      total: reqInt(json, 'total'),
-    );
+    return Paginated(items: reqList(json, 'items', item), page: reqInt(json, 'page'), pageSize: reqInt(json, 'pageSize'), total: reqInt(json, 'total'));
   }
 }
 

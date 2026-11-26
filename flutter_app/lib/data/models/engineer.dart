@@ -149,12 +149,7 @@ class EngineerJobListItem {
 }
 
 class EngineerSummary {
-  const EngineerSummary({
-    required this.active,
-    required this.awaitingConfirmation,
-    required this.completed,
-    required this.needsMoreWork,
-  });
+  const EngineerSummary({required this.active, required this.awaitingConfirmation, required this.completed, required this.needsMoreWork});
 
   final int active;
   final int awaitingConfirmation;

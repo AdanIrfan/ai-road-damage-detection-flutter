@@ -36,5 +36,4 @@ class ApiError implements Exception {
 }
 
 /// A friendly message for any thrown value.
-String errorMessage(Object? error) =>
-    error is ApiError ? error.message : 'Something went wrong. Please try again.';
+String errorMessage(Object? error) => error is ApiError ? error.message : 'Something went wrong. Please try again.';

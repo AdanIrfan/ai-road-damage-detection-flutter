@@ -14,11 +14,8 @@ class PhotoUpload {
 
   bool get isPng => mimeType == 'image/png';
 
-  MultipartFile toMultipart(String baseName) => MultipartFile.fromBytes(
-        bytes,
-        filename: isPng ? '$baseName.png' : '$baseName.jpg',
-        contentType: DioMediaType('image', isPng ? 'png' : 'jpeg'),
-      );
+  MultipartFile toMultipart(String baseName) =>
+      MultipartFile.fromBytes(bytes, filename: isPng ? '$baseName.png' : '$baseName.jpg', contentType: DioMediaType('image', isPng ? 'png' : 'jpeg'));
 }
 
 /// Limits the backend enforces; checked on the device only to give quicker feedback.

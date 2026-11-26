@@ -40,13 +40,7 @@ class ApiClient {
   static const _safeMethods = {'GET', 'HEAD', 'OPTIONS'};
 
   /// Auth endpoints that must never trigger an automatic refresh.
-  static const _noRefreshPaths = [
-    '/api/v1/auth/login',
-    '/api/v1/auth/refresh',
-    '/api/v1/auth/logout',
-    '/api/v1/auth/register',
-    '/api/v1/auth/otp',
-  ];
+  static const _noRefreshPaths = ['/api/v1/auth/login', '/api/v1/auth/refresh', '/api/v1/auth/logout', '/api/v1/auth/register', '/api/v1/auth/otp'];
 
   /// Fires when the session ended unexpectedly (refresh failed), so the UI can log out.
   Stream<void> get sessionEnded => _sessionEnded.stream;
@@ -59,8 +53,7 @@ class ApiClient {
 
   /// multipart/form-data upload. A builder is needed because a FormData can be sent only once
   /// and the request may be retried after a session refresh.
-  Future<T> postForm<T>(String path, Decoder<T> decode, FormData Function() form) =>
-      _request('POST', path, decode, form: form);
+  Future<T> postForm<T>(String path, Decoder<T> decode, FormData Function() form) => _request('POST', path, decode, form: form);
 
   /// Downloads a protected binary resource (a report or repair photo) with the session.
   Future<Uint8List> getBytes(String path, {int attempt = 0}) async {
@@ -79,14 +72,7 @@ class ApiClient {
   /// Ends any cached CSRF token, e.g. after logout.
   void forgetCsrfToken() => _csrfToken = null;
 
-  Future<T> _request<T>(
-    String method,
-    String path,
-    Decoder<T> decode, {
-    Object? body,
-    FormData Function()? form,
-    int attempt = 0,
-  }) async {
+  Future<T> _request<T>(String method, String path, Decoder<T> decode, {Object? body, FormData Function()? form, int attempt = 0}) async {
     final unsafe = !_safeMethods.contains(method);
     final response = await _send(
       method,
@@ -113,14 +99,7 @@ class ApiClient {
     }
   }
 
-  Future<Response<dynamic>> _send(
-    String method,
-    String path, {
-    Object? body,
-    String? csrf,
-    String accept = 'application/json',
-    bool bytes = false,
-  }) async {
+  Future<Response<dynamic>> _send(String method, String path, {Object? body, String? csrf, String accept = 'application/json', bool bytes = false}) async {
     final headers = <String, dynamic>{'Accept': accept};
     if (csrf != null) headers['X-CSRF-Token'] = csrf;
     if (body != null && body is! FormData) headers['Content-Type'] = 'application/json';
@@ -128,11 +107,7 @@ class ApiClient {
       return await _dio.request<dynamic>(
         path,
         data: body,
-        options: Options(
-          method: method,
-          headers: headers,
-          responseType: bytes ? ResponseType.bytes : ResponseType.json,
-        ),
+        options: Options(method: method, headers: headers, responseType: bytes ? ResponseType.bytes : ResponseType.json),
       );
     } on DioException catch (_) {
       throw ApiError(0, ApiError.networkCode, 'Cannot reach the server. Check your connection and try again.');

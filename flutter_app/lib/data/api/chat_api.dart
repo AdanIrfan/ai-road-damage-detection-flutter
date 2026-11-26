@@ -8,11 +8,9 @@ class ChatApi {
 
   final ApiClient _api;
 
-  Future<List<ChatContact>> contacts() =>
-      _api.get('/api/v1/chat/contacts', (d) => reqList(asJson(d), 'contacts', ChatContact.fromJson));
+  Future<List<ChatContact>> contacts() => _api.get('/api/v1/chat/contacts', (d) => reqList(asJson(d), 'contacts', ChatContact.fromJson));
 
-  Future<List<Conversation>> conversations() =>
-      _api.get('/api/v1/chat/conversations', (d) => reqList(asJson(d), 'conversations', Conversation.fromJson));
+  Future<List<Conversation>> conversations() => _api.get('/api/v1/chat/conversations', (d) => reqList(asJson(d), 'conversations', Conversation.fromJson));
 
   Future<Conversation> open(String userId) =>
       _api.post('/api/v1/chat/conversations', (d) => Conversation.fromJson(asJson(d)['conversation']), {'userId': userId});

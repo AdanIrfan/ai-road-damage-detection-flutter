@@ -60,13 +60,7 @@ class ChatMessage {
 }
 
 class Conversation {
-  const Conversation({
-    required this.id,
-    required this.contact,
-    required this.lastMessageAt,
-    required this.lastMessage,
-    required this.createdAt,
-  });
+  const Conversation({required this.id, required this.contact, required this.lastMessageAt, required this.lastMessage, required this.createdAt});
 
   final String id;
   final ChatContact contact;

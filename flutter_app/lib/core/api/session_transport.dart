@@ -1,9 +1,7 @@
 import 'package:dio/dio.dart';
 
 import 'refresh_lock.dart';
-import 'session_transport_stub.dart'
-    if (dart.library.js_interop) 'session_transport_web.dart'
-    if (dart.library.io) 'session_transport_io.dart' as platform;
+import 'session_transport_stub.dart' if (dart.library.js_interop) 'session_transport_web.dart' if (dart.library.io) 'session_transport_io.dart' as platform;
 
 /// How the session cookies travel on this platform.
 ///

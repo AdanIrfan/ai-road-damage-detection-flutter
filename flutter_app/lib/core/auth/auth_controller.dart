@@ -87,7 +87,7 @@ final currentUserProvider = Provider<User>((ref) {
 });
 
 String homePathFor(User user) => switch (user.role) {
-      UserRole.ADMIN => '/admin',
-      UserRole.CITIZEN => '/reports',
-      UserRole.ENGINEER => '/engineer',
-    };
+  UserRole.ADMIN => '/admin',
+  UserRole.CITIZEN => '/reports',
+  UserRole.ENGINEER => '/engineer',
+};

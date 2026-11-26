@@ -27,9 +27,9 @@ class FakeResponse {
   static FakeResponse ok(Object? data) => FakeResponse(200, {'success': true, 'data': data});
 
   static FakeResponse error(int status, String code, [String message = 'Error', Map<String, dynamic>? details]) => FakeResponse(status, {
-        'success': false,
-        'error': {'code': code, 'message': message, 'details': ?details},
-      });
+    'success': false,
+    'error': {'code': code, 'message': message, 'details': ?details},
+  });
 }
 
 /// A Dio adapter that answers like the main backend, from per-route handlers. No network.
@@ -56,13 +56,21 @@ class FakeBackend implements HttpClientAdapter {
     final handler = _routes[key];
     final response = handler == null ? FakeResponse.error(404, 'NOT_FOUND') : handler(request);
     if (response.bytes != null) {
-      return ResponseBody.fromBytes(response.bytes!, response.status, headers: {
-        Headers.contentTypeHeader: ['image/jpeg'],
-      });
+      return ResponseBody.fromBytes(
+        response.bytes!,
+        response.status,
+        headers: {
+          Headers.contentTypeHeader: ['image/jpeg'],
+        },
+      );
     }
-    return ResponseBody.fromString(jsonEncode(response.json), response.status, headers: {
-      Headers.contentTypeHeader: ['application/json'],
-    });
+    return ResponseBody.fromString(
+      jsonEncode(response.json),
+      response.status,
+      headers: {
+        Headers.contentTypeHeader: ['application/json'],
+      },
+    );
   }
 
   @override
@@ -78,13 +86,13 @@ class FakeBackend implements HttpClientAdapter {
 
 /// JSON builders that match the backend's response shapes.
 Map<String, dynamic> userJson({String id = 'u1', String role = 'CITIZEN', bool mustChangePassword = false, String status = 'ACTIVE'}) => {
-      'id': id,
-      'fullName': 'Test Person',
-      'mobileNumber': '+923001234567',
-      'role': role,
-      'status': status,
-      'mobileVerifiedAt': '2026-11-01T10:00:00.000Z',
-      'mustChangePassword': mustChangePassword,
-      'createdAt': '2026-11-01T10:00:00.000Z',
-      'updatedAt': '2026-11-01T10:00:00.000Z',
-    };
+  'id': id,
+  'fullName': 'Test Person',
+  'mobileNumber': '+923001234567',
+  'role': role,
+  'status': status,
+  'mobileVerifiedAt': '2026-11-01T10:00:00.000Z',
+  'mustChangePassword': mustChangePassword,
+  'createdAt': '2026-11-01T10:00:00.000Z',
+  'updatedAt': '2026-11-01T10:00:00.000Z',
+};

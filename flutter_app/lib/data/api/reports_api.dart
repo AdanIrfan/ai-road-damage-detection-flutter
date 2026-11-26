@@ -14,13 +14,7 @@ const gpsAccuracyWarningMeters = 100;
 
 /// What the "new report" flow hands to the submit call.
 class ReportDraft {
-  const ReportDraft({
-    required this.captureMethod,
-    required this.photo,
-    required this.location,
-    this.gpsAccuracyMeters,
-    this.description = '',
-  });
+  const ReportDraft({required this.captureMethod, required this.photo, required this.location, this.gpsAccuracyMeters, this.description = ''});
 
   final CaptureMethod captureMethod;
   final PhotoUpload photo;
@@ -48,24 +42,20 @@ class ReportsApi {
 
   Future<Report> get(String id) => _api.get('/api/v1/reports/${Uri.encodeComponent(id)}', (d) => Report.fromJson(asJson(d)['report']));
 
-  Future<Report> submit(ReportDraft draft) => _api.postForm(
-        '/api/v1/reports',
-        (d) => Report.fromJson(asJson(d)['report']),
-        () {
-          final form = FormData();
-          form.fields
-            ..add(MapEntry('captureMethod', draft.captureMethod.name))
-            // Fixed precision keeps the fields short; 6 decimals is about 0.1 m.
-            ..add(MapEntry('latitude', draft.location.latitude.toStringAsFixed(6)))
-            ..add(MapEntry('longitude', draft.location.longitude.toStringAsFixed(6)));
-          if (draft.gpsAccuracyMeters != null) {
-            form.fields.add(MapEntry('gpsAccuracyMeters', draft.gpsAccuracyMeters!.toStringAsFixed(1)));
-          }
-          if (draft.description.trim().isNotEmpty) {
-            form.fields.add(MapEntry('description', draft.description.trim()));
-          }
-          form.files.add(MapEntry('image', draft.photo.toMultipart('photo')));
-          return form;
-        },
-      );
+  Future<Report> submit(ReportDraft draft) => _api.postForm('/api/v1/reports', (d) => Report.fromJson(asJson(d)['report']), () {
+    final form = FormData();
+    form.fields
+      ..add(MapEntry('captureMethod', draft.captureMethod.name))
+      // Fixed precision keeps the fields short; 6 decimals is about 0.1 m.
+      ..add(MapEntry('latitude', draft.location.latitude.toStringAsFixed(6)))
+      ..add(MapEntry('longitude', draft.location.longitude.toStringAsFixed(6)));
+    if (draft.gpsAccuracyMeters != null) {
+      form.fields.add(MapEntry('gpsAccuracyMeters', draft.gpsAccuracyMeters!.toStringAsFixed(1)));
+    }
+    if (draft.description.trim().isNotEmpty) {
+      form.fields.add(MapEntry('description', draft.description.trim()));
+    }
+    form.files.add(MapEntry('image', draft.photo.toMultipart('photo')));
+    return form;
+  });
 }

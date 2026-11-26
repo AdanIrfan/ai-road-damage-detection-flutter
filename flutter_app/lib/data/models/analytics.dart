@@ -15,11 +15,7 @@ class TurnaroundStat {
 
   factory TurnaroundStat.fromJson(dynamic value) {
     final json = asJson(value);
-    return TurnaroundStat(
-      reports: reqInt(json, 'reports'),
-      medianHours: optDouble(json, 'medianHours'),
-      averageHours: optDouble(json, 'averageHours'),
-    );
+    return TurnaroundStat(reports: reqInt(json, 'reports'), medianHours: optDouble(json, 'medianHours'), averageHours: optDouble(json, 'averageHours'));
   }
 }
 
