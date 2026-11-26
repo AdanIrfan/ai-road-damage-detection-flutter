@@ -199,7 +199,7 @@ class _LocationMapState extends State<LocationMap> {
                   border: Border.all(color: c.border),
                   borderRadius: BorderRadius.circular(Radii.sm),
                 )
-              : null,
+              : const BoxDecoration(),
           child: map,
         ),
         if (_tilesFailed)

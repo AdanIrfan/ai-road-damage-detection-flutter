@@ -8,85 +8,82 @@ import '../../data/models/user.dart';
 
 const productName = 'RoadWatch';
 const productTagline = 'Road maintenance';
-const officialTitle =
-    'AI-Powered Road Infrastructure Damage Detection, Severity Assessment and Maintenance Management System';
+const officialTitle = 'AI-Powered Road Infrastructure Damage Detection, Severity Assessment and Maintenance Management System';
 
 String roleLabel(UserRole role) => switch (role) {
-      UserRole.CITIZEN => 'Citizen',
-      UserRole.ADMIN => 'Administrator',
-      UserRole.ENGINEER => 'Maintenance engineer',
-    };
+  UserRole.CITIZEN => 'Citizen',
+  UserRole.ADMIN => 'Administrator',
+  UserRole.ENGINEER => 'Maintenance engineer',
+};
 
 String accountStatusLabel(AccountStatus status) => switch (status) {
-      AccountStatus.PENDING_VERIFICATION => 'Pending verification',
-      AccountStatus.ACTIVE => 'Active',
-      AccountStatus.DEACTIVATED => 'Deactivated',
-    };
+  AccountStatus.PENDING_VERIFICATION => 'Pending verification',
+  AccountStatus.ACTIVE => 'Active',
+  AccountStatus.DEACTIVATED => 'Deactivated',
+};
 
 String reportStatusLabel(ReportStatus status) => switch (status) {
-      ReportStatus.SUBMITTED => 'Submitted',
-      ReportStatus.UNDER_REVIEW => 'Under review',
-      ReportStatus.ACCEPTED => 'Accepted',
-      ReportStatus.REJECTED => 'Rejected',
-      ReportStatus.DELAYED => 'Delayed',
-      ReportStatus.COMPLETED => 'Completed',
-    };
+  ReportStatus.SUBMITTED => 'Submitted',
+  ReportStatus.UNDER_REVIEW => 'Under review',
+  ReportStatus.ACCEPTED => 'Accepted',
+  ReportStatus.REJECTED => 'Rejected',
+  ReportStatus.DELAYED => 'Delayed',
+  ReportStatus.COMPLETED => 'Completed',
+};
 
 String captureMethodLabel(CaptureMethod method) => switch (method) {
-      CaptureMethod.LIVE_CAMERA => 'Live camera',
-      CaptureMethod.GALLERY_UPLOAD => 'Gallery upload',
-    };
+  CaptureMethod.LIVE_CAMERA => 'Live camera',
+  CaptureMethod.GALLERY_UPLOAD => 'Gallery upload',
+};
 
 /// Always shown with the word "estimated" where it is the automatic value: a heuristic, not an
 /// engineering measurement (CLAUDE.md §6).
 String severityLabel(SeverityLevel level) => switch (level) {
-      SeverityLevel.LOW => 'Low',
-      SeverityLevel.MEDIUM => 'Medium',
-      SeverityLevel.HIGH => 'High',
-    };
+  SeverityLevel.LOW => 'Low',
+  SeverityLevel.MEDIUM => 'Medium',
+  SeverityLevel.HIGH => 'High',
+};
 
 String locationStatusLabel(LocationVerificationStatus status) => switch (status) {
-      LocationVerificationStatus.VERIFIED => 'Photo location matches',
-      LocationVerificationStatus.MISMATCH => 'Photo location differs',
-      LocationVerificationStatus.NO_METADATA => 'No location in photo',
-      LocationVerificationStatus.NOT_CHECKED => 'Not checked',
-      LocationVerificationStatus.BROWSER_GPS => 'Device GPS',
-    };
+  LocationVerificationStatus.VERIFIED => 'Photo location matches',
+  LocationVerificationStatus.MISMATCH => 'Photo location differs',
+  LocationVerificationStatus.NO_METADATA => 'No location in photo',
+  LocationVerificationStatus.NOT_CHECKED => 'Not checked',
+  LocationVerificationStatus.BROWSER_GPS => 'Device GPS',
+};
 
 String locationStatusHelp(LocationVerificationStatus status) => switch (status) {
-      LocationVerificationStatus.VERIFIED => 'The location stored in your photo is close to the place you selected.',
-      LocationVerificationStatus.MISMATCH =>
-        'The location stored in your photo is far from the place you selected. An administrator will check it.',
-      LocationVerificationStatus.NO_METADATA =>
-        'Your photo has no location data (many apps remove it). An administrator will check the location.',
-      LocationVerificationStatus.NOT_CHECKED => 'The location has not been checked yet.',
-      LocationVerificationStatus.BROWSER_GPS => "The location was taken from your device's GPS when you took the photo.",
-    };
+  LocationVerificationStatus.VERIFIED => 'The location stored in your photo is close to the place you selected.',
+  LocationVerificationStatus.MISMATCH => 'The location stored in your photo is far from the place you selected. An administrator will check it.',
+  LocationVerificationStatus.NO_METADATA => 'Your photo has no location data (many apps remove it). An administrator will check the location.',
+  LocationVerificationStatus.NOT_CHECKED => 'The location has not been checked yet.',
+  LocationVerificationStatus.BROWSER_GPS => "The location was taken from your device's GPS when you took the photo.",
+};
 
 String analysisStatusLabel(AiAnalysisStatus status) => switch (status) {
-      AiAnalysisStatus.COMPLETED => 'Analysed',
-      AiAnalysisStatus.FAILED => 'Analysis unavailable',
-    };
+  AiAnalysisStatus.COMPLETED => 'Analysed',
+  AiAnalysisStatus.FAILED => 'Analysis unavailable',
+};
 
 String repairStatusLabel(RepairStatus status) => switch (status) {
-      RepairStatus.PENDING => 'Pending',
-      RepairStatus.WORKING => 'Working',
-      RepairStatus.COMPLETED => 'Completed',
-    };
+  RepairStatus.PENDING => 'Pending',
+  RepairStatus.WORKING => 'Working',
+  RepairStatus.COMPLETED => 'Completed',
+};
 
 String repairProgressLabel(RepairProgress progress) => switch (progress) {
-      RepairProgress.NOT_ASSIGNED => 'Repair not scheduled yet',
-      RepairProgress.SCHEDULED => 'Repair scheduled',
-      RepairProgress.IN_PROGRESS => 'Repair in progress',
-      RepairProgress.AWAITING_CONFIRMATION => 'Repair done, awaiting final check',
-      RepairProgress.DONE => 'Repaired',
-    };
+  RepairProgress.NOT_ASSIGNED => 'Repair not scheduled yet',
+  RepairProgress.SCHEDULED => 'Repair scheduled',
+  RepairProgress.IN_PROGRESS => 'Repair in progress',
+  RepairProgress.AWAITING_CONFIRMATION => 'Repair done, awaiting final check',
+  RepairProgress.DONE => 'Repaired',
+};
 
 String repairUpdateKindLabel(RepairUpdateKind kind) => switch (kind) {
-      RepairUpdateKind.STATUS_CHANGE => 'Status change',
-      RepairUpdateKind.NOTE => 'Note',
-      RepairUpdateKind.ADMIN_FEEDBACK => 'Needs more work',
-    };
+  RepairUpdateKind.STATUS_CHANGE => 'Status change',
+  RepairUpdateKind.NOTE => 'Note',
+  RepairUpdateKind.ADMIN_FEEDBACK => 'Needs more work',
+};
 
 /// "longitudinal_crack" → "Longitudinal crack". Class names come from the model.
 String damageClassLabel(String className) {
@@ -97,8 +94,7 @@ String damageClassLabel(String className) {
 
 String formatConfidence(double confidence) => '${(confidence * 100).round()}%';
 
-String formatDistance(double meters) =>
-    meters < 1000 ? '${meters.round()} m' : '${(meters / 1000).toStringAsFixed(1)} km';
+String formatDistance(double meters) => meters < 1000 ? '${meters.round()} m' : '${(meters / 1000).toStringAsFixed(1)} km';
 
 /// "Repair" status for admins: shows the current attempt as well.
 String repairStatusWithAttempt(RepairStatus? status, int? attempt) {
@@ -114,7 +110,10 @@ String reportTitle(List<String> damageClasses, AiAnalysisStatus analysisStatus) 
 
 /// Short display reference, e.g. "RD-7F3A2C". Derived from the UUID for people to read and quote.
 /// It is NOT an identifier: links, API calls and authorization always use the full UUID.
-String reportRef(String id) => 'RD-${id.replaceAll('-', '').substring(0, 6).toUpperCase()}';
+String reportRef(String id) {
+  final hex = id.replaceAll('-', '');
+  return 'RD-${hex.substring(0, hex.length < 6 ? hex.length : 6).toUpperCase()}';
+}
 
 /// "3 d", "5 h", "12 min": how long ago something happened, for "waiting" columns.
 String formatAge(DateTime at, {DateTime? now}) {
@@ -147,15 +146,13 @@ bool repairBegun(RepairProgress? progress) => progress != null && progress != Re
 
 /// One line in the citizen's words about where a report stands.
 String citizenStageText(ReportStatus status, RepairProgress? progress) => switch (status) {
-      ReportStatus.SUBMITTED => 'Waiting for an administrator to review it',
-      ReportStatus.UNDER_REVIEW => 'Under review by an administrator',
-      ReportStatus.DELAYED => 'Delayed · open to see the reason',
-      ReportStatus.REJECTED => 'Not accepted · open to see the reason',
-      ReportStatus.ACCEPTED => progress == null || progress == RepairProgress.NOT_ASSIGNED
-          ? 'Accepted · repair not scheduled yet'
-          : repairProgressLabel(progress),
-      ReportStatus.COMPLETED => 'Repaired and confirmed',
-    };
+  ReportStatus.SUBMITTED => 'Waiting for an administrator to review it',
+  ReportStatus.UNDER_REVIEW => 'Under review by an administrator',
+  ReportStatus.DELAYED => 'Delayed · open to see the reason',
+  ReportStatus.REJECTED => 'Not accepted · open to see the reason',
+  ReportStatus.ACCEPTED => progress == null || progress == RepairProgress.NOT_ASSIGNED ? 'Accepted · repair not scheduled yet' : repairProgressLabel(progress),
+  ReportStatus.COMPLETED => 'Repaired and confirmed',
+};
 
 /// "45 min", "6.5 h" or "3.2 d": hours are awkward to read once they pass a day.
 String formatHours(double hours) {
@@ -168,7 +165,4 @@ String plural(int n, String noun) => '$n $noun${n == 1 ? '' : 's'}';
 
 /// Reports still waiting for something; finished ones show their date instead of an age.
 bool isOpenStatus(ReportStatus status) =>
-    status == ReportStatus.SUBMITTED ||
-    status == ReportStatus.UNDER_REVIEW ||
-    status == ReportStatus.ACCEPTED ||
-    status == ReportStatus.DELAYED;
+    status == ReportStatus.SUBMITTED || status == ReportStatus.UNDER_REVIEW || status == ReportStatus.ACCEPTED || status == ReportStatus.DELAYED;

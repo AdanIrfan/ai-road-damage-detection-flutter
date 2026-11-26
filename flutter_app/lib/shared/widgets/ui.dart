@@ -206,53 +206,60 @@ class _AppTextFieldState extends State<AppTextField> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text.rich(
-          TextSpan(
-            text: widget.label,
-            children: [
-              if (widget.optional)
-                TextSpan(
-                  text: ' (optional)',
-                  style: TextStyle(fontWeight: FontWeight.w400, color: c.textMuted),
-                ),
-            ],
+        // The visible label is announced as the field's own label (below), not separately.
+        ExcludeSemantics(
+          child: Text.rich(
+            TextSpan(
+              text: widget.label,
+              children: [
+                if (widget.optional)
+                  TextSpan(
+                    text: ' (optional)',
+                    style: TextStyle(fontWeight: FontWeight.w400, color: c.textMuted),
+                  ),
+              ],
+            ),
+            style: context.text.titleSmall,
           ),
-          style: context.text.titleSmall,
         ),
         const SizedBox(height: 6),
-        TextField(
-          controller: widget.controller,
-          obscureText: widget.obscure && !_revealed,
-          enableSuggestions: !widget.obscure,
-          autocorrect: !widget.obscure,
-          keyboardType: widget.keyboardType,
-          autofillHints: widget.autofillHints,
-          textInputAction: widget.textInputAction,
-          onSubmitted: widget.onSubmitted,
-          onChanged: widget.onChanged,
-          maxLines: widget.obscure ? 1 : widget.maxLines,
-          minLines: widget.minLines,
-          maxLength: widget.maxLength,
-          enabled: widget.enabled,
-          autofocus: widget.autofocus,
-          inputFormatters: widget.inputFormatters,
-          style: context.text.bodyMedium,
-          buildCounter: widget.showCounter && widget.maxLength != null
-              ? (context, {required currentLength, required isFocused, maxLength}) => Text('$currentLength / $maxLength', style: monoStyle(context))
-              : (context, {required currentLength, required isFocused, maxLength}) => null,
-          decoration: InputDecoration(
-            hintText: widget.placeholder,
-            errorText: widget.error,
-            helperText: widget.error == null ? widget.hint : null,
-            constraints: const BoxConstraints(minHeight: 44),
-            prefixIcon: widget.icon == null ? null : Icon(widget.icon, size: 18, color: c.textMuted),
-            suffixIcon: widget.obscure
-                ? IconButton(
-                    tooltip: _revealed ? 'Hide ${widget.label.toLowerCase()}' : 'Show ${widget.label.toLowerCase()}',
-                    onPressed: () => setState(() => _revealed = !_revealed),
-                    icon: Icon(_revealed ? LucideIcons.eyeOff : LucideIcons.eye, size: 18, color: c.textMuted),
-                  )
-                : null,
+        Semantics(
+          label: widget.optional ? '${widget.label} (optional)' : widget.label,
+          textField: true,
+          child: TextField(
+            controller: widget.controller,
+            obscureText: widget.obscure && !_revealed,
+            enableSuggestions: !widget.obscure,
+            autocorrect: !widget.obscure,
+            keyboardType: widget.keyboardType,
+            autofillHints: widget.autofillHints,
+            textInputAction: widget.textInputAction,
+            onSubmitted: widget.onSubmitted,
+            onChanged: widget.onChanged,
+            maxLines: widget.obscure ? 1 : widget.maxLines,
+            minLines: widget.minLines,
+            maxLength: widget.maxLength,
+            enabled: widget.enabled,
+            autofocus: widget.autofocus,
+            inputFormatters: widget.inputFormatters,
+            style: context.text.bodyMedium,
+            buildCounter: widget.showCounter && widget.maxLength != null
+                ? (context, {required currentLength, required isFocused, maxLength}) => Text('$currentLength / $maxLength', style: monoStyle(context))
+                : (context, {required currentLength, required isFocused, maxLength}) => null,
+            decoration: InputDecoration(
+              hintText: widget.placeholder,
+              errorText: widget.error,
+              helperText: widget.error == null ? widget.hint : null,
+              constraints: const BoxConstraints(minHeight: 44),
+              prefixIcon: widget.icon == null ? null : Icon(widget.icon, size: 18, color: c.textMuted),
+              suffixIcon: widget.obscure
+                  ? IconButton(
+                      tooltip: _revealed ? 'Hide ${widget.label.toLowerCase()}' : 'Show ${widget.label.toLowerCase()}',
+                      onPressed: () => setState(() => _revealed = !_revealed),
+                      icon: Icon(_revealed ? LucideIcons.eyeOff : LucideIcons.eye, size: 18, color: c.textMuted),
+                    )
+                  : null,
+            ),
           ),
         ),
       ],
