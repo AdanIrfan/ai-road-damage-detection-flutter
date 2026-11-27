@@ -89,20 +89,30 @@ class LandingScreen extends StatelessWidget {
                       children: [
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 16),
+                          // Narrow phones: no tagline, and the two actions may wrap (larger text sizes).
                           child: Row(
                             children: [
-                              const Brand(onDark: true),
-                              const Spacer(),
-                              TextButton(
-                                onPressed: () => context.go('/login'),
-                                style: TextButton.styleFrom(
-                                  foregroundColor: Palette.white,
-                                  textStyle: const TextStyle(fontWeight: FontWeight.w600),
+                              Brand(onDark: true, showTagline: width >= 420),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Wrap(
+                                  alignment: WrapAlignment.end,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  spacing: 8,
+                                  runSpacing: 8,
+                                  children: [
+                                    TextButton(
+                                      onPressed: () => context.go('/login'),
+                                      style: TextButton.styleFrom(
+                                        foregroundColor: Palette.white,
+                                        textStyle: const TextStyle(fontWeight: FontWeight.w600),
+                                      ),
+                                      child: const Text('Log in'),
+                                    ),
+                                    AppButton(label: 'Create account', onPressed: () => context.go('/register')),
+                                  ],
                                 ),
-                                child: const Text('Log in'),
                               ),
-                              const SizedBox(width: 8),
-                              AppButton(label: 'Create account', onPressed: () => context.go('/register')),
                             ],
                           ),
                         ),

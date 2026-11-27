@@ -19,11 +19,13 @@ class UnreadNotifications extends Notifier<int> {
   @override
   int build() {
     final signedIn = ref.watch(authControllerProvider.select((s) => s is Authenticated ? s.user.id : null));
-    _timer?.cancel();
-    _lifecycle?.dispose();
+    // Riverpod runs onDispose before every rebuild (e.g. login/logout), so this is the only
+    // place the timer and listener are released.
     ref.onDispose(() {
       _timer?.cancel();
+      _timer = null;
       _lifecycle?.dispose();
+      _lifecycle = null;
     });
     if (signedIn == null) return 0;
     _lifecycle = AppLifecycleListener(

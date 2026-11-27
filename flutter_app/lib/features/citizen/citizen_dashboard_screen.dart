@@ -143,11 +143,14 @@ class _CitizenDashboardScreenState extends ConsumerState<CitizenDashboardScreen>
           ],
         ),
       );
-    } else {
+    } else if (result != null) {
       body = Opacity(
         opacity: _loading ? 0.6 : 1,
-        child: Gap(gap: 10, children: [for (final r in result!.items) _ReportCard(report: r)]),
+        child: Gap(gap: 10, children: [for (final r in result.items) _ReportCard(report: r)]),
       );
+    } else {
+      // The first load failed: the error alert above explains it and offers "Try again".
+      body = const SizedBox.shrink();
     }
 
     return ContentWidth(

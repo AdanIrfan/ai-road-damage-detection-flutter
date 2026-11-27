@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:road_watch/data/models/user.dart';
 import 'package:road_watch/features/admin/admin_report_detail_screen.dart';
 import 'package:road_watch/features/auth/login_screen.dart';
+import 'package:road_watch/features/citizen/citizen_dashboard_screen.dart';
 import 'package:road_watch/features/citizen/new_report_screen.dart';
 import 'package:road_watch/features/citizen/report_detail_screen.dart';
 import 'package:road_watch/features/engineer/engineer_job_detail_screen.dart';
@@ -104,6 +105,19 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('The automatic analysis was not available'), findsOneWidget);
       expect(find.textContaining('Estimated'), findsNothing);
+    });
+  });
+
+  group('Citizen dashboard', () {
+    testWidgets('a failed load shows the error with "Try again" instead of crashing', (tester) async {
+      final backend = backendWithImages()
+        ..on('GET /api/v1/reports', (_) => FakeResponse.error(503, 'DATABASE_UNAVAILABLE', 'The service is temporarily unavailable.'))
+        ..on('GET /api/v1/reports/summary', (_) => FakeResponse.error(503, 'DATABASE_UNAVAILABLE', 'The service is temporarily unavailable.'));
+      await pumpScreen(tester, const CitizenDashboardScreen(), backend: backend, user: User.fromJson(userJson()));
+      await tester.pumpAndSettle();
+      expect(find.text('The service is temporarily unavailable.'), findsOneWidget);
+      expect(find.text('Try again'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   });
 

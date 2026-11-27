@@ -80,11 +80,22 @@ class AuthController extends Notifier<AuthState> {
 final authControllerProvider = NotifierProvider<AuthController, AuthState>(AuthController.new);
 
 /// The logged-in user; only for widgets inside authenticated routes.
-final currentUserProvider = Provider<User>((ref) {
-  final state = ref.watch(authControllerProvider);
-  if (state is Authenticated) return state.user;
-  throw StateError('currentUserProvider used outside an authenticated route');
-});
+///
+/// During logout the auth state becomes Anonymous a moment before the signed-in pages are removed
+/// (the router redirects on the next frame). Those pages keep the last user for that moment
+/// instead of failing; nothing is fetched with it because the session has already ended.
+class CurrentUser extends Notifier<User> {
+  @override
+  User build() {
+    final state = ref.watch(authControllerProvider);
+    if (state is Authenticated) return state.user;
+    final last = stateOrNull;
+    if (last != null) return last;
+    throw StateError('currentUserProvider used outside an authenticated route');
+  }
+}
+
+final currentUserProvider = NotifierProvider<CurrentUser, User>(CurrentUser.new);
 
 String homePathFor(User user) => switch (user.role) {
   UserRole.ADMIN => '/admin',
