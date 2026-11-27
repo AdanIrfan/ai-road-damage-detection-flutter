@@ -8,6 +8,7 @@
 #
 # Usage (from flutter_app/):  tool/run_e2e.sh
 # Leaves the stack running with KEEP_RUNNING=1 (for browser checks); then stop it with the PIDs it prints.
+# STACK_ONLY=1 only starts the API and AI service (implies KEEP_RUNNING=1); no admin, no tests.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -68,6 +69,12 @@ for _ in $(seq 1 120); do
   sleep 1
 done
 curl -fs "http://localhost:$API_PORT/api/health/db" >/dev/null || { echo "API not healthy; see $WORK/api.log" >&2; exit 1; }
+
+if [[ "${STACK_ONLY:-0}" == "1" ]]; then
+  KEEP_RUNNING=1
+  echo "• Stack ready (API http://localhost:$API_PORT, AI 127.0.0.1:$AI_PORT); logs in $WORK"
+  exit 0
+fi
 
 echo "• Creating an admin account with the CLI (test schema)"
 ADMIN_PASSWORD="admin-e2e-$RANDOM-pass"

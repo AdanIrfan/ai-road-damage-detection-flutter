@@ -8,7 +8,8 @@
 - **Phase 3 — citizen reporting and AI integration:** report submission (live camera + browser GPS, or gallery upload + map pick), secure image storage (private original + metadata-free display copy), EXIF location verification, the Python + FastAPI AI service running the trained `best.pt`, Node-side estimated severity, the citizen dashboard (list, summary, detail with detection boxes and map), and tests (2026-11-14).
 - **Stage 4 — admin and engineer workflows (2026-11-14):** admin dashboard, report list (search/filter/paginate) and detail; Review / Accept / Reject / Delay / Keep delayed with reasons and status history; severity correction; engineer suggestions and (re)assignment; engineer dashboard, job detail, repair status per **repair attempt**, notes, repair photos (1–5 per attempt), work history; admin "needs more work" feedback and completion confirmation; citizen decision reason and repair progress; citizen SMS on Accepted/Rejected/Delayed/Completed (mock in development).
 - **Phase 5 — maps, communication and analytics (2026-11-15):** one-to-one admin–engineer chat (WebSocket `ws` + REST history, PostgreSQL persistence, idempotent sends by `clientId`, reconnect with catch-up), admin analytics page with Recharts (real report data, one shared date range). Maps/EXIF/GPS and citizen SMS were verified, not rebuilt.
-- **Phase 6 — Civic Ink redesign, in-app notifications and web improvements (2026-11-16, NOT committed yet):** see §15 (incl. structured logging, admin sorting, possible-duplicate hints, turnaround metrics, AI retry and the engineer map).
+- **Phase 6 — Civic Ink redesign, in-app notifications and web improvements (2026-11-16, committed as `026f98f`):** see §15 (incl. structured logging, admin sorting, possible-duplicate hints, turnaround metrics, AI retry and the engineer map).
+- **Flutter migration (2026-11-26, branch `feature/flutter-migration`, not merged):** a Flutter app in `flutter_app/` for Android, iOS and Web replaces the React frontend feature by feature; the React app in `frontend/` stays until parity is confirmed. No backend change. See §16.
 - **Not implemented yet:** priority, a real SMS provider, chat attachments/read receipts/typing/unread counts, model evaluation/retraining.
 - **Model validation status:** only the `pothole` class has been exercised with a real photo (one Wikimedia Commons image, detected at confidence ≈ 0.69). `longitudinal_crack`, `transverse_crack` and `alligator_crack` have **not** been tested yet; they will be tested later with the owner's RDD2022 data. Never claim the model is validated for all four classes.
 
@@ -842,7 +843,7 @@ Frontend (`frontend/.env`, optional): `VITE_API_BASE_URL` (empty in development;
 
 ## 15. Phase 6 — Civic Ink redesign, in-app notifications and web improvements (2026-11-16)
 
-Owner-approved. Working tree only: **not committed**.
+Owner-approved. Committed as `026f98f` (the Flutter migration branch starts there).
 
 ### Design system ("Civic Ink")
 - Tokens in `frontend/src/styles/index.css` (`@theme`): ink (`ink-*`), canvas, cobalt (actions/focus), road yellow (small accent), severity and state colours. Pages use token classes only, never raw Tailwind palette colours (`slate-*`, `blue-*`, ...).
@@ -893,3 +894,19 @@ Owner-approved. Working tree only: **not committed**.
 - All approved web features (F1–F4, F6–F12) are built. Not built: F13, F15, F16, F17 (deferred by the owner).
 - F5 model evaluation and retraining (Kaggle; `backend/ai/weights/best.pt` must not be replaced without approval).
 - The two stray untracked files (`backend/api/tsx`, `backend/api/api@1.0.0`) were deleted on 2026-11-16 with the owner's approval.
+
+---
+
+## 16. Flutter migration (2026-11-26, branch `feature/flutter-migration`)
+
+Owner-approved plan; work happens only on this branch (never push or merge without the owner).
+
+- **Repository:** `~/ai-road-damage-detection-flutter` (remote `ai-road-damage-detection-flutter`) with the full history imported from `~/road-damage-fyp` (`main` = `026f98f`).
+- **App:** `flutter_app/` (Flutter 3.50.1, Dart 3.14; package `road_watch`). `frontend/` (React) is kept untouched and runnable until the owner confirms parity; only then is it moved/renamed.
+- **Native authentication — Option A (decided):** the backend's httpOnly cookie session is kept for every platform. Web: the browser keeps the cookies (`withCredentials`). Android/iOS: `cookie_jar` + `dio_cookie_manager`, persisted in `flutter_secure_storage` (Keychain/Keystore). CSRF, refresh rotation and reuse detection are unchanged. The native chat WebSocket sends the jar's `Cookie` header and `Origin: WEB_ORIGIN` (must be in `CORS_ORIGIN`). **Do not add bearer tokens or change backend auth code** without the owner's approval.
+- **Packages (approved, versions verified on pub.dev for Android/iOS/Web):** flutter_riverpod 3, go_router 18, dio 5 (+ dio_cookie_manager, cookie_jar — native only), flutter_secure_storage (native only, never on web), camera, image_picker, geolocator, flutter_map + latlong2 (OSM tiles), fl_chart, web_socket_channel, share_plus (native CSV export), lucide_icons_flutter, url_launcher, intl, web; `material_ui` (Flutter 3.50 deprecates `package:flutter/material.dart`). Tests: flutter_test, mocktail, fake_async.
+- **Rules kept:** same URLs and guards as React (path URL strategy; web hosting needs an `index.html` fallback); labels/wording ported verbatim; severity always "estimated"; photos only via authorised API calls, cached per user; engineers never see citizen identity or EXIF; gallery photos are uploaded without resizing/re-encoding (EXIF must reach the backend).
+- **Toolchain on the WSL machine:** user-space under `~/opt` (`. ~/opt/flutter-env.sh`); `~/.local/bin/unzip` is a small Python stand-in (no sudo). Gradle memory is capped in `android/gradle.properties` (machine has ~4 GB RAM). The AI venv was copied from `~/road-damage-fyp`; start it with `.venv/bin/python -m uvicorn` / `-m pytest` (its script shebangs still point to the old folder).
+- **Tests:** `flutter analyze`, `flutter test` (unit + widget), `flutter_app/tool/run_e2e.sh` (real API on 3100 + AI on 8100, `app_test` only, refuses busy ports). Browser checks of the web build use their own ports (API 3100, web 5174).
+- **iOS:** project and permissions are configured, but nothing can be built or run here (needs macOS + Xcode).
+

@@ -8,7 +8,9 @@ A Final Year Project web application that connects three groups:
 
 A YOLOv8 model, already trained on the RDD2022 road damage dataset, analyses each uploaded photograph. It returns the damage class, a confidence score and bounding boxes, which the system uses to make an initial severity estimate.
 
-> **Project status:** Phase 6 (in progress, not yet committed) — on top of Phases 2–5 the whole frontend has been redesigned ("Civic Ink"), with a public landing page, persistent **in-app notifications for citizens, administrators and engineers**, an AI service status indicator, overview maps and analytics CSV export. Priority, model evaluation and a real SMS provider are **not implemented**. See [What works today](#what-works-today) and [Known limitations](#known-limitations).
+> **Flutter migration (branch `feature/flutter-migration`):** a Flutter app for Android, iOS and Web is in [`flutter_app/`](flutter_app/README.md); see [`docs/flutter-migration.md`](docs/flutter-migration.md). The React frontend below remains available until the migration is approved.
+
+> **Project status:** Phase 6 (committed) — on top of Phases 2–5 the whole frontend has been redesigned ("Civic Ink"), with a public landing page, persistent **in-app notifications for citizens, administrators and engineers**, an AI service status indicator, overview maps and analytics CSV export. Priority, model evaluation and a real SMS provider are **not implemented**. See [What works today](#what-works-today) and [Known limitations](#known-limitations).
 
 ## Purpose
 
