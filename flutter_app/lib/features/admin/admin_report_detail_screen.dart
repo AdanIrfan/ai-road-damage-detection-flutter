@@ -379,6 +379,7 @@ class _AdminReportDetailScreenState extends ConsumerState<AdminReportDetailScree
                 'Within ${duplicates.radiusMeters} m of this location and submitted within ${duplicates.windowDays} days of it. This is a hint '
                 'for your decision only: nothing is merged or rejected automatically.',
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (var i = 0; i < duplicates.matches.length; i++)
                   InkWell(

@@ -602,7 +602,7 @@ class _Bubble extends StatelessWidget {
                   border: failed ? Border.all(color: c.dangerBorder) : null,
                 ),
                 // Plain text only: never interpreted as HTML or markup.
-                child: SelectableText(body, style: TextStyle(fontSize: 14, color: fg)),
+                child: Text(body, style: TextStyle(fontSize: 14, color: fg)),
               ),
               const SizedBox(height: 4),
               Row(
