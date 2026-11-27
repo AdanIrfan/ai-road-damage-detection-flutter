@@ -1,6 +1,19 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- Talks to the RoadWatch main backend (REST + chat WebSocket) and OpenStreetMap tiles. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Live-camera reports and repair photos. -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <!-- Device location for live-camera reports and "Go to my location" on the map. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <!-- The app also works on devices without a camera or GPS (gallery upload, map pick). -->
+    <!-- The camera plugin also requests the microphone; photos never record audio, so drop it. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
+    <uses-feature android:name="android.hardware.location.gps" android:required="false"/>
     <application
-        android:label="road_watch"
+        android:label="RoadWatch"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
@@ -40,6 +53,11 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- "Open in OpenStreetMap" and the map attribution link (url_launcher). -->
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="https"/>
         </intent>
     </queries>
 </manifest>

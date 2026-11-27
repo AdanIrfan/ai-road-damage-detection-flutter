@@ -18,7 +18,12 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <meta name="description" content="RoadWatch: report road damage, follow it to repair. AI-Powered Road Infrastructure Damage Detection, Severity Assessment and Maintenance Management System.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- OpenStreetMap refuses tile requests without a Referer; keep the origin even if the server
+       sends "Referrer-Policy: no-referrer" (Helmet's default). -->
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#0e1a2b">
 
   <!--
     Uncomment the tag below to lay the app out underneath the parts of the
@@ -35,16 +40,16 @@
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="road_watch">
+  <meta name="apple-mobile-web-app-title" content="RoadWatch">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>road_watch</title>
+  <title>RoadWatch</title>
   <link rel="manifest" href="manifest.json">
 </head>
-<body>
+<body style="background:#f6f7f9">
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader

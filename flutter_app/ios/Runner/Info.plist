@@ -2,12 +2,27 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSCameraUsageDescription</key>
+	<string>RoadWatch uses the camera to photograph road damage for a report, and repairs for a job.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>RoadWatch does not record audio. The camera component asks for this permission on some devices.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>RoadWatch records your location with a live-camera photo so the damage can be found, and centres the map on you.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>RoadWatch lets you choose an existing photo of road damage or of a repair.</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<!-- Development only: allows plain http:// to a backend on the local network or localhost.
+		     Internet hosts still require HTTPS (App Transport Security stays on). -->
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Road Watch</string>
+	<string>RoadWatch</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
