@@ -59,7 +59,9 @@ String? safeReturnPath(String? from) {
 /// one pure function so they can be unit-tested.
 String? authRedirect(AuthState auth, Uri uri) {
   final path = uri.path;
-  if (auth is AuthLoading) return null; // screens show a spinner until the session is known
+  // Screens show a spinner until the session is known, or a retry page if the server could not be
+  // reached; in both cases nothing is known about the user, so nobody is sent to /login.
+  if (auth is AuthLoading || auth is ServerUnreachable) return null;
   if (auth is Anonymous) {
     if (path == '/' || _publicOnly.contains(path)) return null;
     if (rolesFor(path) == null && !const {'/profile', '/notifications', '/change-password'}.contains(path)) return null; // 404 page
@@ -78,11 +80,25 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   final refresh = _AuthRefresh(ref);
   ref.onDispose(refresh.dispose);
 
-  Widget gate(Widget child) => Consumer(builder: (context, ref, _) => ref.watch(authControllerProvider) is AuthLoading ? const FullPageSpinner() : child);
+  Widget unreachable(WidgetRef ref) => ServerUnreachablePage(onRetry: () => ref.read(authControllerProvider.notifier).retrySessionCheck());
+
+  Widget gate(Widget child) => Consumer(
+    builder: (context, ref, _) => switch (ref.watch(authControllerProvider)) {
+      AuthLoading() => const FullPageSpinner(),
+      ServerUnreachable() => unreachable(ref),
+      _ => child,
+    },
+  );
 
   // Pages that need a user: while the state is not Authenticated (session check, or the moment
   // between logout and the redirect to /login) show a spinner instead of building without a user.
-  Widget signedIn(Widget child) => Consumer(builder: (context, ref, _) => ref.watch(authControllerProvider) is Authenticated ? child : const FullPageSpinner());
+  Widget signedIn(Widget child) => Consumer(
+    builder: (context, ref, _) => switch (ref.watch(authControllerProvider)) {
+      Authenticated() => child,
+      ServerUnreachable() => unreachable(ref),
+      _ => const FullPageSpinner(),
+    },
+  );
 
   return GoRouter(
     initialLocation: '/',

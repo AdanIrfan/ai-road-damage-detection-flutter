@@ -199,6 +199,8 @@ class _AppTextFieldState extends State<AppTextField> {
   // Password fields can be revealed, so typing mistakes are easy to spot on a phone.
   bool _revealed = false;
 
+  static const double _revealButtonSize = 48;
+
   @override
   Widget build(BuildContext context) {
     final c = context.civic;
@@ -223,44 +225,60 @@ class _AppTextFieldState extends State<AppTextField> {
           ),
         ),
         const SizedBox(height: 6),
-        Semantics(
-          label: widget.optional ? '${widget.label} (optional)' : widget.label,
-          textField: true,
-          child: TextField(
-            controller: widget.controller,
-            obscureText: widget.obscure && !_revealed,
-            enableSuggestions: !widget.obscure,
-            autocorrect: !widget.obscure,
-            keyboardType: widget.keyboardType,
-            autofillHints: widget.autofillHints,
-            textInputAction: widget.textInputAction,
-            onSubmitted: widget.onSubmitted,
-            onChanged: widget.onChanged,
-            maxLines: widget.obscure ? 1 : widget.maxLines,
-            minLines: widget.minLines,
-            maxLength: widget.maxLength,
-            enabled: widget.enabled,
-            autofocus: widget.autofocus,
-            inputFormatters: widget.inputFormatters,
-            style: context.text.bodyMedium,
-            buildCounter: widget.showCounter && widget.maxLength != null
-                ? (context, {required currentLength, required isFocused, maxLength}) => Text('$currentLength / $maxLength', style: monoStyle(context))
-                : (context, {required currentLength, required isFocused, maxLength}) => null,
-            decoration: InputDecoration(
-              hintText: widget.placeholder,
-              errorText: widget.error,
-              helperText: widget.error == null ? widget.hint : null,
-              constraints: const BoxConstraints(minHeight: 44),
-              prefixIcon: widget.icon == null ? null : Icon(widget.icon, size: 18, color: c.textMuted),
-              suffixIcon: widget.obscure
-                  ? IconButton(
-                      tooltip: _revealed ? 'Hide ${widget.label.toLowerCase()}' : 'Show ${widget.label.toLowerCase()}',
-                      onPressed: () => setState(() => _revealed = !_revealed),
-                      icon: Icon(_revealed ? LucideIcons.eyeOff : LucideIcons.eye, size: 18, color: c.textMuted),
-                    )
-                  : null,
+        // MergeSemantics puts the label on the editable field's OWN node. A separate
+        // `Semantics(textField: true)` would create a second, non-editable "text field" that carries
+        // the label (a disabled <input> on the web) and leave the real field unnamed. The reveal
+        // button is kept OUTSIDE the merged subtree (drawn over the reserved suffix space) so it stays
+        // a separate, tappable control for screen readers.
+        Stack(
+          children: [
+            MergeSemantics(
+              child: Semantics(
+                label: widget.optional ? '${widget.label} (optional)' : widget.label,
+                child: TextField(
+                  controller: widget.controller,
+                  obscureText: widget.obscure && !_revealed,
+                  enableSuggestions: !widget.obscure,
+                  autocorrect: !widget.obscure,
+                  keyboardType: widget.keyboardType,
+                  autofillHints: widget.autofillHints,
+                  textInputAction: widget.textInputAction,
+                  onSubmitted: widget.onSubmitted,
+                  onChanged: widget.onChanged,
+                  maxLines: widget.obscure ? 1 : widget.maxLines,
+                  minLines: widget.minLines,
+                  maxLength: widget.maxLength,
+                  enabled: widget.enabled,
+                  autofocus: widget.autofocus,
+                  inputFormatters: widget.inputFormatters,
+                  style: context.text.bodyMedium,
+                  buildCounter: widget.showCounter && widget.maxLength != null
+                      ? (context, {required currentLength, required isFocused, maxLength}) => Text('$currentLength / $maxLength', style: monoStyle(context))
+                      : (context, {required currentLength, required isFocused, maxLength}) => null,
+                  decoration: InputDecoration(
+                    hintText: widget.placeholder,
+                    errorText: widget.error,
+                    helperText: widget.error == null ? widget.hint : null,
+                    constraints: const BoxConstraints(minHeight: 44),
+                    prefixIcon: widget.icon == null ? null : Icon(widget.icon, size: 18, color: c.textMuted),
+                    // Reserves the reveal button's space; the button itself is drawn on top (below).
+                    suffixIcon: widget.obscure ? const SizedBox.square(dimension: _revealButtonSize) : null,
+                  ),
+                ),
+              ),
             ),
-          ),
+            if (widget.obscure)
+              Positioned(
+                top: 0,
+                right: 0,
+                child: IconButton(
+                  constraints: const BoxConstraints.tightFor(width: _revealButtonSize, height: _revealButtonSize),
+                  tooltip: _revealed ? 'Hide ${widget.label.toLowerCase()}' : 'Show ${widget.label.toLowerCase()}',
+                  onPressed: () => setState(() => _revealed = !_revealed),
+                  icon: Icon(_revealed ? LucideIcons.eyeOff : LucideIcons.eye, size: 18, color: c.textMuted),
+                ),
+              ),
+          ],
         ),
       ],
     );
@@ -635,6 +653,53 @@ class FullPageSpinner extends StatelessWidget {
     body: Semantics(
       label: 'Loading',
       child: const Center(child: Spinner(size: 32)),
+    ),
+  );
+}
+
+/// Shown instead of any page while the server cannot be reached at start-up (the session is
+/// unknown, so neither the signed-in pages nor the login form would be honest).
+class ServerUnreachablePage extends StatefulWidget {
+  const ServerUnreachablePage({super.key, required this.onRetry});
+
+  final Future<void> Function() onRetry;
+
+  @override
+  State<ServerUnreachablePage> createState() => _ServerUnreachablePageState();
+}
+
+class _ServerUnreachablePageState extends State<ServerUnreachablePage> {
+  bool _retrying = false;
+
+  Future<void> _retry() async {
+    setState(() => _retrying = true);
+    try {
+      await widget.onRetry();
+    } finally {
+      if (mounted) setState(() => _retrying = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(header: true, child: Text('Cannot reach the server', style: context.text.titleLarge)),
+              const SizedBox(height: 8),
+              Text('Check your connection and try again. Nothing has been changed.', style: context.text.bodyMedium),
+              const SizedBox(height: 20),
+              AppButton(label: 'Try again', loading: _retrying, onPressed: _retrying ? null : _retry),
+            ],
+          ),
+        ),
+      ),
     ),
   );
 }

@@ -55,70 +55,77 @@ class _OtpInputState extends State<OtpInput> {
   Widget build(BuildContext context) {
     final c = context.civic;
     final digits = widget.value.padRight(OtpInput.length).split('');
-    return Semantics(
-      label: 'Verification code, ${OtpInput.length} digits',
-      textField: true,
-      value: widget.value,
-      child: GestureDetector(
-        onTap: () => _focus.requestFocus(),
-        child: Stack(
-          children: [
-            Row(
-              children: [
-                for (var i = 0; i < OtpInput.length; i++) ...[
-                  if (i > 0) const SizedBox(width: 8),
-                  Expanded(
-                    child: ExcludeSemantics(
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 120),
-                        height: 56,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: c.surface,
-                          borderRadius: BorderRadius.circular(Radii.sm),
-                          border: Border.all(
-                            width: _focus.hasFocus && i == widget.value.length.clamp(0, OtpInput.length - 1) ? 2 : 1,
-                            color: widget.invalid
-                                ? c.danger
-                                : _focus.hasFocus && i == widget.value.length.clamp(0, OtpInput.length - 1)
-                                ? c.accent
-                                : digits[i].trim().isNotEmpty
-                                ? c.inverse
-                                : c.borderStrong,
+    // One accessible node: the label is merged onto the REAL (invisible) text field, which supplies
+    // the value and the tap/focus actions. The drawn boxes are excluded, and so is the box-tap
+    // gesture (pointer convenience only). Without this a screen reader found only a non-editable
+    // "text field" and keyboard Tab skipped the code entirely.
+    return MergeSemantics(
+      child: Semantics(
+        label: 'Verification code, ${OtpInput.length} digits',
+        child: GestureDetector(
+          excludeFromSemantics: true,
+          onTap: () => _focus.requestFocus(),
+          child: Stack(
+            children: [
+              Row(
+                children: [
+                  for (var i = 0; i < OtpInput.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 8),
+                    Expanded(
+                      child: ExcludeSemantics(
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 120),
+                          height: 56,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: c.surface,
+                            borderRadius: BorderRadius.circular(Radii.sm),
+                            border: Border.all(
+                              width: _focus.hasFocus && i == widget.value.length.clamp(0, OtpInput.length - 1) ? 2 : 1,
+                              color: widget.invalid
+                                  ? c.danger
+                                  : _focus.hasFocus && i == widget.value.length.clamp(0, OtpInput.length - 1)
+                                  ? c.accent
+                                  : digits[i].trim().isNotEmpty
+                                  ? c.inverse
+                                  : c.borderStrong,
+                            ),
                           ),
-                        ),
-                        child: Text(
-                          digits[i].trim(),
-                          style: monoStyle(context, size: 24, color: c.text, weight: FontWeight.w500),
+                          child: Text(
+                            digits[i].trim(),
+                            style: monoStyle(context, size: 24, color: c.text, weight: FontWeight.w500),
+                          ),
                         ),
                       ),
                     ),
-                  ),
+                  ],
                 ],
-              ],
-            ),
-            // The real input: invisible, covering the boxes.
-            Positioned.fill(
-              child: Opacity(
-                opacity: 0,
-                child: TextField(
-                  controller: _controller,
-                  focusNode: _focus,
-                  keyboardType: TextInputType.number,
-                  autofillHints: const [AutofillHints.oneTimeCode],
-                  maxLength: OtpInput.length,
-                  showCursor: false,
-                  enableInteractiveSelection: true,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(OtpInput.length)],
-                  decoration: const InputDecoration(counterText: '', border: InputBorder.none, filled: false),
-                  onChanged: (text) {
-                    widget.onChanged(text);
-                    if (text.length == OtpInput.length) widget.onCompleted?.call();
-                  },
+              ),
+              // The real input: invisible, covering the boxes.
+              Positioned.fill(
+                child: Opacity(
+                  opacity: 0,
+                  // Opacity 0 would otherwise remove the field from the semantics tree.
+                  alwaysIncludeSemantics: true,
+                  child: TextField(
+                    controller: _controller,
+                    focusNode: _focus,
+                    keyboardType: TextInputType.number,
+                    autofillHints: const [AutofillHints.oneTimeCode],
+                    maxLength: OtpInput.length,
+                    showCursor: false,
+                    enableInteractiveSelection: true,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(OtpInput.length)],
+                    decoration: const InputDecoration(counterText: '', border: InputBorder.none, filled: false),
+                    onChanged: (text) {
+                      widget.onChanged(text);
+                      if (text.length == OtpInput.length) widget.onCompleted?.call();
+                    },
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

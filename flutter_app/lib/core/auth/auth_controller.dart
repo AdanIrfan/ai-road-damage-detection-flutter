@@ -26,6 +26,13 @@ class Anonymous extends AuthState {
   const Anonymous();
 }
 
+/// The session could not be checked because the server was unreachable (no network, or the server
+/// failed). Nothing is known about the user yet, so the app must NOT treat them as logged out
+/// (that would show the login form to someone whose session is still valid); it offers a retry.
+class ServerUnreachable extends AuthState {
+  const ServerUnreachable();
+}
+
 class AuthController extends Notifier<AuthState> {
   StreamSubscription<void>? _sessionEnded;
 
@@ -43,12 +50,24 @@ class AuthController extends Notifier<AuthState> {
       final user = await ref.read(authApiProvider).me();
       state = Authenticated(user);
     } catch (error) {
+      if (error is ApiError && (error.isNetwork || error.status >= 500)) {
+        debugPrint('Could not reach the server to load the session: $error');
+        state = const ServerUnreachable();
+        return;
+      }
       // A 401 is normal for visitors who are not logged in.
       if (!(error is ApiError && error.status == 401)) {
         debugPrint('Could not load the session: $error');
       }
       state = const Anonymous();
     }
+  }
+
+  /// Checks the session again after the server was unreachable.
+  Future<void> retrySessionCheck() async {
+    if (state is! ServerUnreachable) return;
+    state = const AuthLoading();
+    await _checkSession();
   }
 
   Future<User> login(String mobileNumber, String password) async {
