@@ -16,6 +16,12 @@ void main() {
       expect(go(const AuthLoading(), '/admin'), isNull);
     });
 
+    test('when the server was unreachable nothing redirects either (no login form for a possibly signed-in user)', () {
+      for (final path in ['/', '/login', '/reports', '/admin/reports?status=SUBMITTED', '/engineer', '/profile']) {
+        expect(go(const ServerUnreachable(), path), isNull, reason: path);
+      }
+    });
+
     test('visitors see the landing page and auth pages; protected pages go to login with a return path', () {
       expect(go(const Anonymous(), '/'), isNull);
       expect(go(const Anonymous(), '/login'), isNull);
